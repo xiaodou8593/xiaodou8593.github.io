@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模块写入权限 · CrushKartRace</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f8fa;color:#202632;font:14px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main,nav{width:min(1080px,92%);margin:auto}header{background:white;border-bottom:1px solid #e6e8ed}nav,.row,.actions,.profile,.bar,.choice,footer{display:flex;align-items:center;gap:10px}nav{height:68px}nav strong{font-size:19px;letter-spacing:-.5px}small{font:bold 11px monospace;letter-spacing:1px;color:#475fc4;background:#edf0ff;padding:4px 7px;border-radius:5px}
+#help,.profile button,#save{margin-left:auto}button,input,select{font:inherit;color:inherit;border:1px solid #dde1e8;background:white;border-radius:8px;padding:8px 13px;min-width:0}button,select,.choice{cursor:pointer}button{white-space:nowrap}button:hover{background:#f2f4fa}.plain{background:none;border-color:transparent}.dark,.yellow{background:#293759;color:white;border-color:#293759}.dark:hover,.yellow:hover{background:#424f78}.danger{color:#b43838}
+.bar,.between,footer{justify-content:space-between}.bar{margin:36px 0 22px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:28px;margin-bottom:4px}h2{font-size:19px;overflow-wrap:anywhere}h3{font-size:17px;overflow-wrap:anywhere}#stats,footer,.muted,.count,.empty{color:#697384;font-size:13px}.tools{width:min(100%,405px)}#query{flex:1}select{max-width:43%}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,318px),1fr));gap:18px;align-items:start}article,aside,dialog{border:1px solid #e0e4eb;background:white;border-radius:14px;padding:20px}aside{margin-bottom:18px}.actions,footer{flex-wrap:wrap}.muted{margin-top:10px}.profile{padding-bottom:15px;border-bottom:1px solid #eaecef}.profile button{font-size:13px;padding:5px 10px;color:#435ab5}.avatar{width:39px;height:39px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:17px;font-weight:600;color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,white)}ul{list-style:none;padding:0;margin:8px 0 -5px}li{display:flex;align-items:center;gap:9px;padding:8px 0;overflow-wrap:anywhere}li:before{content:'';width:6px;height:6px;background:#56a789;border-radius:50%;flex:none}code{margin-left:auto;font:12px/1.5 Consolas,monospace;color:#606c82;background:#f5f6f9;padding:2px 6px;border-radius:4px;max-width:58%;overflow-wrap:anywhere}.empty{padding:22px 0;text-align:center}footer{margin:25px 0}
+dialog{width:min(470px,94%);color:inherit;padding:24px}dialog::backdrop{background:#18233a55}dialog p{margin:14px 0}.entry,.choice{border-bottom:1px solid #eceff3;padding:9px 0;overflow-wrap:anywhere}.entry span{flex:1}.entry button{padding:6px}form{display:grid;gap:14px;margin-top:14px}form input:not([type=checkbox]){display:block;width:100%;margin-top:6px}.choice:hover{background:#f7f8fd}.choice input{width:17px;height:17px;accent-color:#394f99;flex:none}.options{max-height:52vh;overflow:auto}#msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#202632;color:white;padding:12px 18px;border-radius:8px;width:max-content;max-width:92%}[hidden]{display:none!important}
+@media(max-width:600px){small{display:none}nav{gap:3px}nav strong{font-size:16px}button{padding:7px 8px}.bar{margin:22px 0 16px;gap:16px}h1{font-size:24px}article,aside{padding:16px}#save{margin:0}.tools{width:100%}}
+textarea{display:block;width:100%;resize:vertical;padding:10px;border:1px solid #ccd3df;border-radius:8px;font:14px/1.8 Consolas,monospace;color:inherit}
+#prefixPicker,li code:only-child{max-width:100%;width:100%;margin:0}
+</style></head>
+<body>
+<header><nav><strong>CrushKartRace</strong><small>ALPHA</small><button id="help" class="plain">使用说明</button><button id="edit" class="dark" hidden="">完成编辑</button></nav></header>
+<main>
+<section class="bar"><div><h1>成员写入权限</h1><div id="stats"></div></div><div class="row tools"><input id="query" type="search" placeholder="搜索成员、模块或函数" aria-label="搜索成员、模块或函数"><select id="filter" aria-label="筛选成员"></select></div></section>
+<aside id="editor" hidden=""><div class="actions"><button id="members">管理成员</button><button id="modules">管理模块</button><button id="clear" class="danger">清空示例成员</button><button id="reset">还原文件版本</button><button id="save" class="dark">导出网页</button></div><p class="muted" id="status"></p></aside>
+<section id="cards" aria-label="个人可写模块清单"></section>
+<footer><span id="note"></span><span>仅用于协作公示，不会更改 GitHub 仓库权限。</span></footer>
+</main><dialog id="modal"></dialog><div id="msg" role="status" hidden=""></div>
+<script type="application/json" id="data">
+{
+  "demo": true,
+  "members": [
+    "小豆",
+    "狐狐"
+  ],
+  "modules": [
+    [
+      "游戏主控",
+      "ckr_game:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "载具系统",
+      "ckr_vehicles:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "玩家系统",
+      "ckr_player:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "道具系统",
+      "ckr_items:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "怪物系统",
+      "ckr_mobs:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "滑翔翼",
+      "ckr_gliders:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "赛道与工具",
+      "ckr_utils:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "场景装饰",
+      "ckr_decos:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "载具模拟器",
+      "vve_tutor:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "触发器控制",
+      "trigger_control:",
+      [
+        "小豆"
+      ]
+    ],
+    [
+      "vp_core测试大厅",
+      "vp_core:hall_example/",
+      [
+        "狐狐"
+      ]
+    ]
+  ],
+  "prefixMode": true
+}
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), local=location.protocol==='file:';
+const original=$('data').textContent, key='ckr:access:'+location.pathname;
+let db=JSON.parse(original), editing=false, timer;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function avatar(i){
+ const tone=['#415db4','#157b66','#b36028','#8653af','#2f758f'][i%5];
+ return `<span class="avatar" aria-hidden="true" style="--tone:${tone}">${esc(Array.from(db.members[i])[0])}</span>`;
+}
+function notify(text){$('msg').textContent=text;$('msg').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('msg').hidden=true,3500)}
+function draft(){try{let d=JSON.parse(localStorage.getItem(key));return d?.base===original?d.db:null}catch{return null}}
+function changed(){try{localStorage.setItem(key,JSON.stringify({base:original,db}));$('status').textContent='草稿已保存在本浏览器。导出网页并替换原文件后，其他人才能看到更新。'}catch{$('status').textContent='浏览器无法保存草稿，请在关闭前导出网页。'}render()}
+function render(){let {members,modules,demo}=db;
+ if(!db.prefixMode){
+   for(const row of [...modules]){
+     if(!/^(ckr_(game|vehicles|player|items|mobs|gliders|utils|decos)|vve_tutor|trigger_control)$/.test(row[1]))continue;
+     const existing=modules.find(r=>r[1]===row[1]+':');
+     if(existing){existing[2]=[...new Set([...existing[2],...row[2]])];modules.splice(modules.indexOf(row),1)}
+     else row[1]+=':';
+   }
+   db.prefixMode=true;
+ }
+ $('stats').textContent=members.length+' 名成员 · '+modules.length+' 个函数前缀'+(demo?' · 示例数据':'');
+ $('note').textContent=demo?'示例成员与权限，仅供预览':'CrushKartRace · Alpha 开发组';
+ $('editor').hidden=!editing;$('clear').hidden=!demo;
+ $('edit').textContent=editing?'完成编辑':'编辑权限';
+ let f=$('filter'),current=f.value;f.innerHTML='<option value="">全部成员</option>'+members.map(m=>`<option>${esc(m)}</option>`).join('');f.value=members.includes(current)?current:'';
+ rows();
+}
+function rows(){
+ const q=$('query').value.trim().toLowerCase(),who=$('filter').value;
+ $('cards').innerHTML=db.members.map((name,i)=>{
+   if(who && name!==who)return '';
+   const allowed=db.modules.filter(r=>r[2].includes(name));
+   if(!name.toLowerCase().includes(q)&&!allowed.some(([n,id])=>(n+' '+id).toLowerCase().includes(q)||q.startsWith(id)))return '';
+   const list=allowed.map(([n,id])=>`<li>${n?`<span>${esc(n)}</span>`:''}<code>${esc(id)}</code></li>`).join('');
+   return `<article><div class="profile">${avatar(i)}<div><h3>${esc(name)}</h3><div class="count">${allowed.length} 个可写前缀</div></div>
+     ${editing?'<button data-person="'+i+'">编辑列表</button>':''}</div>
+     ${list?'<ul>'+list+'</ul>':'<p class="empty">尚未分配写入权限</p>'}</article>`;
+ }).join('')||'<p class="empty">'+(db.members.length?'未找到匹配的成员':'暂无成员')+'</p>';
+}
+$('cards').onclick=e=>{
+ const btn=e.target.closest('[data-person]');if(!btn||!editing)return;
+ const person=db.members[btn.dataset.person];
+ const options=db.modules.map(([name,id])=>`<option value="${esc(id)}">${esc(id)} ${esc(name)}</option>`).join('');
+ show(esc(person)+' · 可写函数前缀',`<form id="permissions">
+   <label>每行一个前缀，删除整行即可撤销该项授权。
+   <textarea id="prefixes" rows="8" spellcheck="false" placeholder="ckr_vehicles:green_car/&#10;ckr_items:bolt/arrow/&#10;ckr_game:_build_"></textarea></label>
+   <select id="prefixPicker" aria-label="插入已有前缀"><option value="">＋ 插入已有前缀</option>${options}</select>
+   <div class="muted">按函数 ID 开头匹配。ckr_items: 包含整个命名空间；若只授权 bolt 目录，请用 ckr_items:bolt/ 替换它。</div>
+   <div class="row"><button class="dark">保存列表</button><button type="button" id="cancel">取消</button></div></form>`);
+ const field=$('prefixes');
+ field.value=db.modules.filter(r=>r[2].includes(person)).map(r=>r[1]).join('\n');
+ $('prefixPicker').onchange=e=>{
+   const id=e.target.value;
+   if(id&&!field.value.split('\n').some(line=>line.trim()===id))field.value=[field.value.trim(),id].filter(Boolean).join('\n');
+   e.target.value='';field.focus();field.selectionStart=field.selectionEnd=field.value.length;
+ };
+ $('cancel').onclick=()=>modal.close();
+ $('permissions').onsubmit=event=>{
+   event.preventDefault();
+   const ids=new Set(field.value.split('\n').map(line=>line.trim()).filter(Boolean));
+   if([...ids].some(id=>/\s/.test(id)))return alert('前缀中不能有空格，请每行填写一个函数前缀。');
+   for(const row of db.modules){
+     if(!ids.delete(row[1]))row[2]=row[2].filter(m=>m!==person);
+     else if(!row[2].includes(person))row[2].push(person);
+   }
+   for(const id of ids)db.modules.push(['',id,[person]]);
+   modal.close();changed();notify('已更新 '+person+' 的可写前缀');
+ };
+};
+const modal=$('modal');function show(title,content){modal.innerHTML=`<div class="row between"><h2>${title}</h2><button class="plain" id="close" aria-label="关闭">✕</button></div>${content}`;$('close').onclick=()=>modal.close();if(!modal.open)modal.showModal()}
+function manage(member){let list=member?db.members:db.modules,type=member?'成员':'模块';
+ show('管理'+type,`<p><button id="add" class="yellow">＋ 添加${type}</button></p>`+list.map((v,i)=>`<div class="row entry">${member?avatar(i):''}<span>${member?esc(v):esc(v[0])+' · '+esc(v[1])}</span><button class="plain" data-change="${i}">修改</button><button class="plain danger" data-remove="${i}">移除</button></div>`).join(''));
+ $('add').onclick=()=>form(-1);modal.querySelectorAll('[data-change]').forEach(b=>b.onclick=()=>form(+b.dataset.change));
+ modal.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let i=+b.dataset.remove,v=list[i];if(!confirm(`移除「${member?v:v[0]}」和相关写入权限？`))return;if(member)for(let r of db.modules)r[2]=r[2].filter(m=>m!==v);list.splice(i,1);changed();manage(member)});
+  function form(i){let old=list[i],name=member?old:old?.[0];show((i<0?'添加':'修改')+type,`<form id="form"><label>${type}名称${member?'':'（选填）'}<input id="name" maxlength="40" value="${esc(name||'')}"></label>${member?'':`<label>函数前缀（例如 ckr_items:bolt/）<input required id="id" value="${esc(old?.[1]||'')}"></label>`}<div class="row"><button class="dark">保存</button><button type="button" id="back">取消</button></div></form>`);$('back').onclick=()=>manage(member);$('name').focus();
+  $('form').onsubmit=e=>{e.preventDefault();let n=$('name').value.trim(),id=$('id')?.value.trim();if(member?!n:!id||/\s/.test(id))return alert(member?'请输入成员名称':'请输入不含空格的函数前缀');if(list.some((x,j)=>j!==i&&(member?x.toLowerCase()===n.toLowerCase():x[1]===id)))return alert(member?'成员名称重复':'函数前缀重复');if(member&&old)for(let r of db.modules)r[2]=r[2].map(m=>m===old?n:m);list[i<0?list.length:i]=member?n:[n,id,old?.[2]||[]];changed();manage(member)}
+ }}
+$('members').onclick=()=>manage(true);$('modules').onclick=()=>manage(false);
+$('clear').onclick=()=>{if(confirm('清空当前全部成员和授权，保留模块，切换为正式数据？')){db.demo=false;db.members=[];db.modules.forEach(r=>r[2]=[]);changed();manage(true)}};
+$('reset').onclick=()=>{if(confirm('放弃本地修改，恢复到打开的网页文件中的版本？')){db=JSON.parse(original);try{localStorage.removeItem(key)}catch{}$('status').textContent='已还原。点击成员卡片上的「编辑列表」即可修改。';render()}};
+$('query').oninput=rows;$('filter').onchange=rows;
+$('edit').hidden=!local;$('edit').onclick=()=>{if(!local)return;editing=!editing;$('query').value=$('filter').value='';render();if(!editing)notify('预览当前数据；发布前请在编辑模式导出网页')};
+$('save').onclick=()=>{if(db.demo&&!confirm('仍为示例数据。正式使用请先清空示例成员。继续导出示例？'))return;
+ const copy=document.documentElement.cloneNode(true);for(let id of ['stats','cards','filter','modal','msg','status','note'])copy.querySelector('#'+id).replaceChildren();
+ copy.querySelector('#editor').hidden=true;copy.querySelector('#msg').hidden=true;copy.querySelector('#edit').hidden=true;
+ copy.querySelector('#data').textContent='\n'+JSON.stringify(db,null,2).replaceAll('<','\\u003c')+'\n';
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['<!doctype html>\n',copy.outerHTML],{type:'text/html;charset=utf-8'}));a.download='index.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);notify('请用下载的 index.html 替换站点原文件')};
+$('help').onclick=()=>show('使用说明','<p>可写范围按函数 ID 的开头匹配。搜索完整函数 ID 可找到拥有对应前缀的成员。</p><p>本地打开网页，点击「编辑权限」→「编辑列表」，每行输入一个前缀，如 ckr_items:bolt/ 或 ckr_game:_build_。直接输入即可新增，无需预先注册。管理模块中的全局修改会影响所有成员。</p><p>导出网页后，用下载的 index.html 替换仓库根目录同名文件，提交并推送。GitHub Pages 仅展示已发布版本。</p>');
+$('status').textContent='点击成员卡片上的「编辑列表」单独调整权限。修改后请导出网页。';
+if(local&&draft()){db=draft();$('status').textContent='已恢复本地草稿。修改后请导出网页，替换原文件。';notify('已恢复此浏览器的本地草稿')}
+render();
+</script>
+
+</body></html>
